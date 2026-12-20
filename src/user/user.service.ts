@@ -42,7 +42,7 @@ export class UserService {
   async findAll() {
     const users = await this.userRepository.find();
 
-    if(!users) {
+    if (!users) {
       throw new NotFoundException('Não há usuário no sistema');
     }
 
@@ -52,7 +52,7 @@ export class UserService {
   async findById(id: string) {
     const user = await this.userRepository.findOneBy({ id });
 
-    if(!user) {
+    if (!user) {
       throw new NotFoundException('Usuário não encontrado');
     }
 
@@ -80,15 +80,15 @@ export class UserService {
 
     const user = await this.findOneByOrFail({ id });
 
-    user!.name = dto.name ?? user!.name;
+    user.name = dto.name ?? user.name;
 
     if (dto.email && dto.email !== user?.email) {
       this.failIfEmailExists(dto.email);
-      user!.email = dto.email;
-      user!.forceLogout = true;
+      user.email = dto.email;
+      user.forceLogout = true;
     }
 
-    return this.save(user!);
+    return this.save(user);
   }
 
   async save(user: User) {
@@ -97,20 +97,23 @@ export class UserService {
 
   async updatePassword(id: string, dto: UpdatePasswordDto) {
     const user = await this.findOneByOrFail({ id });
-    const isCurrentPasswordValid = await this.hashingService.compare(dto.currentPassword, user!.password);
+    const isCurrentPasswordValid = await this.hashingService.compare(
+      dto.currentPassword,
+      user.password,
+    );
 
-    if(!isCurrentPasswordValid){
+    if (!isCurrentPasswordValid) {
       throw new UnauthorizedException('Senha inválida');
     }
 
-    if(await this.hashingService.compare(dto.newPassword, user!.password)){
-      throw new ConflictException('Nova senha não pode ser igual a anterior')
+    if (await this.hashingService.compare(dto.newPassword, user.password)) {
+      throw new ConflictException('Nova senha não pode ser igual a anterior');
     }
 
-    user!.password = await this.hashingService.hash(dto.newPassword);
-    user!.forceLogout = true;
+    user.password = await this.hashingService.hash(dto.newPassword);
+    user.forceLogout = true;
 
-    return this.save(user!);
+    return this.save(user);
   }
 
   async remove(id: string) {

@@ -27,7 +27,7 @@ export class PostController {
   @Post('me')
   async create(@Req() req: AuthenticatedRequest, @Body() dto: CreatePostDto) {
     const post = await this.postService.create(dto, req.user);
-    return new ResponsePostDto(post!);
+    return new ResponsePostDto(post);
   }
 
   // FIM POST
@@ -59,7 +59,7 @@ export class PostController {
 
   @Get()
   async findAllPublisheds() {
-    const posts = await this.postService.findAllPublic({published: true});
+    const posts = await this.postService.findAllPublic({ published: true });
     const responsePosts: ResponsePostDto[] = [];
 
     posts.forEach(post => {
@@ -70,10 +70,11 @@ export class PostController {
   }
 
   @Get(':slug')
-  async findOnePublished(
-    @Param('slug') slug: string
-  ) {
-    const post = await this.postService.findOnePublic({slug, published: true});
+  async findOnePublished(@Param('slug') slug: string) {
+    const post = await this.postService.findOnePublic({
+      slug,
+      published: true,
+    });
 
     return new ResponsePostDto(post);
   }
@@ -101,7 +102,7 @@ export class PostController {
   @Delete('me/:id')
   async remove(
     @Req() req: AuthenticatedRequest,
-    @Param('id', ParseUUIDPipe) id: string
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     const post = await this.postService.remove({ id }, req.user);
     return new ResponsePostDto(post);

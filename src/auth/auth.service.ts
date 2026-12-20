@@ -13,23 +13,28 @@ export class AuthService {
   ) {}
 
   async doLogin(loginDto: LoginDto) {
-    const user = await this.userService.findOneByOrFail({ email: loginDto.email});
+    const user = await this.userService.findOneByOrFail({
+      email: loginDto.email,
+    });
     const error = new UnauthorizedException('Usuário ou senha inválidos');
 
-    if(!user) {
+    if (!user) {
       throw error;
     }
 
-    const isValidPassword = await this.hashingService.compare(loginDto.password, user.password);
+    const isValidPassword = await this.hashingService.compare(
+      loginDto.password,
+      user.password,
+    );
 
-    if(!isValidPassword) {
+    if (!isValidPassword) {
       throw error;
     }
 
     const jwtPayload: JwtPayload = {
       sub: user.id,
-      email: user.email
-    }
+      email: user.email,
+    };
     const accessToken = await this.jwtService.signAsync(jwtPayload);
 
     user.forceLogout = false;

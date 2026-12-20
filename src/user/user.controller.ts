@@ -19,9 +19,7 @@ import { UserService } from './user.service';
 
 @Controller('user')
 export class UserController {
-  constructor(
-    private readonly userService: UserService,
-  ) {}
+  constructor(private readonly userService: UserService) {}
 
   // ROTAS GET
 
@@ -32,7 +30,7 @@ export class UserController {
     const response: UserResponseDto[] = [];
 
     users.forEach(user => {
-      let userFounded = new UserResponseDto(user);
+      const userFounded = new UserResponseDto(user);
       response.push(userFounded);
     });
 
@@ -99,4 +97,3 @@ export class UserController {
 
   // FIM DELETE
 }
-

@@ -10,7 +10,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     context: ExecutionContext,
     status?: any,
   ): TUser {
-    if(!user || info instanceof JsonWebTokenError) {
+    if (!user || info instanceof JsonWebTokenError) {
       throw new UnauthorizedException('Usuário não logado no sistema');
     }
 

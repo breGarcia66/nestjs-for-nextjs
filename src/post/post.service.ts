@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from './entities/post.entity';
 import { Repository } from 'typeorm';
@@ -12,15 +17,15 @@ export class PostService {
   private readonly logger = new Logger(PostService.name);
 
   constructor(
-    @InjectRepository(Post) private readonly postRepository: Repository<Post>
+    @InjectRepository(Post) private readonly postRepository: Repository<Post>,
   ) {}
 
   async findOnePostOrFail(postData: Partial<Post>) {
     const post = await this.postRepository.findOne({
       where: postData,
       relations: {
-        author: true
-      }
+        author: true,
+      },
     });
 
     if (!post) {
@@ -34,11 +39,11 @@ export class PostService {
     const post = await this.postRepository.findOne({
       where: {
         ...postData,
-        author: { id: author.id }
+        author: { id: author.id },
       },
       relations: {
-        author: true
-      }
+        author: true,
+      },
     });
 
     if (!post) {
@@ -51,17 +56,17 @@ export class PostService {
   async findAllOwnedOrFail(author: User) {
     const posts = await this.postRepository.find({
       where: {
-        author: { id: author.id }
+        author: { id: author.id },
       },
       order: {
-        createdAt: 'DESC'
+        createdAt: 'DESC',
       },
       relations: {
-        author: true
-      }
-    })
+        author: true,
+      },
+    });
 
-    if(!posts) {
+    if (!posts) {
       throw new NotFoundException('Post não encontrado');
     }
 
@@ -72,11 +77,11 @@ export class PostService {
     const posts = await this.postRepository.find({
       where: postData,
       order: {
-        createdAt: 'DESC'
+        createdAt: 'DESC',
       },
       relations: {
-        author: true
-      }
+        author: true,
+      },
     });
 
     if (posts.length === 0) {
@@ -90,8 +95,8 @@ export class PostService {
     const post = await this.postRepository.findOne({
       where: postData,
       relations: {
-        author: true
-      }
+        author: true,
+      },
     });
 
     if (!post) {
@@ -111,19 +116,21 @@ export class PostService {
       author,
     });
 
-    const created = await this.postRepository.save(post).catch((err: unknown) => {
-      if(err instanceof Error) {
-        this.logger.error('Erro ao criar post', err.stack);
-      }
+    const created = await this.postRepository
+      .save(post)
+      .catch((err: unknown) => {
+        if (err instanceof Error) {
+          this.logger.error('Erro ao criar post', err.stack);
+        }
 
-      throw new BadRequestException('Erro ao criar post')
-    });
+        throw new BadRequestException('Erro ao criar post');
+      });
 
     return created;
   }
 
   async update(postData: Partial<Post>, dto: UpdatePostDto, author: User) {
-    if(Object.keys(dto).length === 0) {
+    if (Object.keys(dto).length === 0) {
       throw new BadRequestException('Dados não enviados');
     }
 
@@ -142,7 +149,7 @@ export class PostService {
     const post = await this.findOnePostOrFail(postData);
     await this.postRepository.delete({
       ...postData,
-      author: { id: author.id }
+      author: { id: author.id },
     });
 
     return post;

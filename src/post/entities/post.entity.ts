@@ -37,6 +37,6 @@ export class Post {
   @UpdateDateColumn()
   updatedAt!: Date;
 
-  @ManyToOne(() => User, {onDelete: 'CASCADE'})
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
   author!: User;
 }
