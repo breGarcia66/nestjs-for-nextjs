@@ -21,7 +21,7 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "levy@email.com",
+  "email": "brenno@email.com",
   "password": "123456"
 }
 
@@ -36,7 +36,7 @@ GET {{baseUrl}}/user
 
 ### Read One User
 # @name readOneUserById
-GET {{baseUrl}}/user/98da17c4-abd2-4f4f-ac12-e57e4b7b2896
+GET {{baseUrl}}/user/80add8ed-8704-4ccb-90a7-5d268b6beff8
 Authorization: Bearer {{token}}
 
 ### Read Logged In User
@@ -116,7 +116,6 @@ Authorization: Bearer {{token}}
 # @name readOnePostOwned
 GET {{baseUrl}}/post/me/{{postUuid}}
 Authorization: Bearer {{token}}
-
 # FIM GET
 
 # POST
@@ -128,9 +127,9 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "title": "Título de teste 6",
-  "excerpt": "Criando post para teste 6",
-  "content": "Testando update de post (antes do update)"
+  "title": "Post brenno",
+  "excerpt": "Criando novo post",
+  "content": "Criando novo post na conta brenno"
 }
 
 # FIM POST
@@ -144,9 +143,6 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "title": "NOVO - Título do post",
-  "excerpt": "NOVO - Excerto",
-  "content": "NOVO - Conteúdo",
   "published": true
 }
 

@@ -68,6 +68,39 @@ export class PostService {
     return posts;
   }
 
+  async findAllPublic(postData: Partial<Post>) {
+    const posts = await this.postRepository.find({
+      where: postData,
+      order: {
+        createdAt: 'DESC'
+      },
+      relations: {
+        author: true
+      }
+    });
+
+    if (posts.length === 0) {
+      throw new NotFoundException('Não há posts publicados');
+    }
+
+    return posts;
+  }
+
+  async findOnePublic(postData: Partial<Post>) {
+    const post = await this.postRepository.findOne({
+      where: postData,
+      relations: {
+        author: true
+      }
+    });
+
+    if (!post) {
+      throw new NotFoundException('Não há post publicado com essa slug');
+    }
+
+    return post;
+  }
+
   async create(dto: CreatePostDto, author: User) {
     const post = this.postRepository.create({
       slug: createSlugFromText(dto.title),
@@ -103,5 +136,15 @@ export class PostService {
     post.published = dto.published ?? post.published;
 
     return this.postRepository.save(post);
+  }
+
+  async remove(postData: Partial<Post>, author: User) {
+    const post = await this.findOnePostOrFail(postData);
+    await this.postRepository.delete({
+      ...postData,
+      author: { id: author.id }
+    });
+
+    return post;
   }
 }

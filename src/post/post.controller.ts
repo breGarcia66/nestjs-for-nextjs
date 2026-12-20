@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -56,6 +57,27 @@ export class PostController {
     return new ResponsePostDto(post);
   }
 
+  @Get()
+  async findAllPublisheds() {
+    const posts = await this.postService.findAllPublic({published: true});
+    const responsePosts: ResponsePostDto[] = [];
+
+    posts.forEach(post => {
+      responsePosts.push(new ResponsePostDto(post));
+    });
+
+    return responsePosts;
+  }
+
+  @Get(':slug')
+  async findOnePublished(
+    @Param('slug') slug: string
+  ) {
+    const post = await this.postService.findOnePublic({slug, published: true});
+
+    return new ResponsePostDto(post);
+  }
+
   // FIM GET
 
   // ROTAS PATCH
@@ -72,4 +94,18 @@ export class PostController {
   }
 
   // FIM PATCH
+
+  // ROTAS DELETE
+
+  @UseGuards(JwtAuthGuard)
+  @Delete('me/:id')
+  async remove(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string
+  ) {
+    const post = await this.postService.remove({ id }, req.user);
+    return new ResponsePostDto(post);
+  }
+
+  // FIM DELETE
 }
