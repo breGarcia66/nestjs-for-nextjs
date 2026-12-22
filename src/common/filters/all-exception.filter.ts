@@ -36,7 +36,7 @@ export class AllExceptionFilter implements ExceptionFilter {
       }
     }
 
-    return response.status(500).json({
+    return response.status(status).json({
       message: [messages],
       error: errorName,
       statusCode: status
