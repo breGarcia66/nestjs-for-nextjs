@@ -1,7 +1,8 @@
-import { ArgumentsHost, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import { ArgumentsHost, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Response } from 'express';
 
 export class AllExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(AllExceptionFilter.name);
   catch(exception: unknown, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
 
@@ -34,6 +35,15 @@ export class AllExceptionFilter implements ExceptionFilter {
           errorName = error;
         }
       }
+    }
+
+    if (!(exception instanceof HttpException)) {
+      this.logger.error(
+        `Erro interno inesperado`,
+        (exception as Error).stack || 'sem stack',
+      );
+    } else {
+      this.logger.warn(`${status} - ${errorName}: ${messages.join(' | ')}`);
     }
 
     return response.status(status).json({

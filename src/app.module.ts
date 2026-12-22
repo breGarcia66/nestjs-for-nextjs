@@ -5,8 +5,9 @@ import { AuthModule } from './auth/auth.module';
 import { PostModule } from './post/post.module';
 import { UserModule } from './user/user.module';
 import { UploadModule } from './upload/upload.module';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { AllExceptionFilter } from './common/filters/all-exception.filter';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
@@ -36,6 +37,15 @@ import { AllExceptionFilter } from './common/filters/all-exception.filter';
         };
       },
     }),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 20000,
+          limit: 10,
+          blockDuration: 5000,
+        },
+      ],
+    }),
     UploadModule,
   ],
   controllers: [],
@@ -43,6 +53,10 @@ import { AllExceptionFilter } from './common/filters/all-exception.filter';
     {
       provide: APP_FILTER,
       useClass: AllExceptionFilter,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
     },
   ],
   exports: [],
